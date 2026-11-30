@@ -1,0 +1,6 @@
+{
+  "name": "SkyExam by Vicky — AME Mock Test",
+  "description": "Cloud-based DGCA CAR-66 / EASA Part-66 mock exam platform and installable web app for aircraft maintenance engineers. Import question banks with OCR, run timed tests with auto-save, review bookmarks, and track analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

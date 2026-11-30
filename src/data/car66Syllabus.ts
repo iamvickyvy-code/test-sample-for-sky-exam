@@ -1,0 +1,390 @@
+import type { LicenseCategory } from '../types';
+
+export interface CAR66Submodule {
+  code: string;
+  title: string;
+}
+
+export interface CAR66Module {
+  code: string;
+  number: number;
+  title: string;
+  categories: LicenseCategory[];
+  submodules: CAR66Submodule[];
+}
+
+export const CAR66_CATEGORIES: Array<{
+  code: LicenseCategory;
+  label: string;
+  description: string;
+}> = [
+  { code: 'B1.1', label: 'B1.1 — Aeroplanes Turbine', description: 'Turbine-powered aeroplane airframe & powerplant' },
+  { code: 'B1.2', label: 'B1.2 — Aeroplanes Piston', description: 'Piston-powered aeroplane airframe & powerplant' },
+  { code: 'B1.3', label: 'B1.3 — Helicopters Turbine', description: 'Turbine-powered helicopter systems & rotorcraft' },
+  { code: 'B1.4', label: 'B1.4 — Helicopters Piston', description: 'Piston-powered helicopter systems & rotorcraft' },
+  { code: 'B2', label: 'B2 — Avionics', description: 'Aircraft electrical, instrument, radio & digital avionics' },
+  { code: 'A1', label: 'A1 — Line Maintenance (Aeroplanes Turbine)', description: 'Minor scheduled line maintenance — turbine aeroplanes' },
+  { code: 'A3', label: 'A3 — Line Maintenance (Helicopters Turbine)', description: 'Minor scheduled line maintenance — turbine helicopters' },
+];
+
+export const CAR66_SYLLABUS: CAR66Module[] = [
+  {
+    code: 'M01',
+    number: 1,
+    title: 'Module 01 — Mathematics',
+    categories: ['A1', 'A3', 'B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '1.1', title: 'Arithmetic' },
+      { code: '1.2', title: 'Algebra' },
+      { code: '1.3', title: 'Geometry & Trigonometry' },
+    ],
+  },
+  {
+    code: 'M02',
+    number: 2,
+    title: 'Module 02 — Physics',
+    categories: ['A1', 'A3', 'B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '2.1', title: 'Matter' },
+      { code: '2.2', title: 'Mechanics (Statics, Kinetics, Dynamics, Fluid Dynamics)' },
+      { code: '2.3', title: 'Thermodynamics' },
+      { code: '2.4', title: 'Optics (Light)' },
+      { code: '2.5', title: 'Wave Motion and Sound' },
+    ],
+  },
+  {
+    code: 'M03',
+    number: 3,
+    title: 'Module 03 — Electrical Fundamentals',
+    categories: ['A1', 'A3', 'B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '3.1', title: 'Electron Theory' },
+      { code: '3.2', title: 'Static Electricity and Conduction' },
+      { code: '3.3', title: 'Electrical Terminology' },
+      { code: '3.4', title: 'Generation of Electricity' },
+      { code: '3.5', title: 'DC Sources of Electricity' },
+      { code: '3.6', title: 'DC Circuits' },
+      { code: '3.7', title: 'Resistance / Resistor' },
+      { code: '3.8', title: 'Power' },
+      { code: '3.9', title: 'Capacitance / Capacitor' },
+      { code: '3.10', title: 'Magnetism' },
+      { code: '3.11', title: 'Inductance / Inductor' },
+      { code: '3.12', title: 'DC Motor / Generator Theory' },
+      { code: '3.13', title: 'AC Theory' },
+      { code: '3.14', title: 'Resistive, Capacitive & Inductive Circuits' },
+      { code: '3.15', title: 'Transformers' },
+      { code: '3.16', title: 'Filters' },
+      { code: '3.17', title: 'AC Generators' },
+      { code: '3.18', title: 'AC Motors' },
+    ],
+  },
+  {
+    code: 'M04',
+    number: 4,
+    title: 'Module 04 — Electronic Fundamentals',
+    categories: ['B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '4.1', title: 'Semiconductors (Diodes, Transistors, Integrated Circuits)' },
+      { code: '4.2', title: 'Printed Circuit Boards' },
+      { code: '4.3', title: 'Servomechanisms' },
+    ],
+  },
+  {
+    code: 'M05',
+    number: 5,
+    title: 'Module 05 — Digital Techniques / Electronic Instrument Systems',
+    categories: ['A1', 'A3', 'B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '5.1', title: 'Electronic Instrument Systems' },
+      { code: '5.2', title: 'Numbering Systems' },
+      { code: '5.3', title: 'Data Conversion' },
+      { code: '5.4', title: 'Data Buses (ARINC 429, AFDX, MIL-STD-1553)' },
+      { code: '5.5', title: 'Logic Circuits' },
+      { code: '5.6', title: 'Basic Computer Structure' },
+      { code: '5.7', title: 'Microprocessors' },
+      { code: '5.8', title: 'Integrated Circuits & Multiplexing' },
+      { code: '5.9', title: 'Fibre Optics' },
+      { code: '5.10', title: 'Electronic Displays (EFIS, EICAS, ECAM)' },
+      { code: '5.11', title: 'Electrostatic Sensitive Devices (ESD)' },
+      { code: '5.12', title: 'Software Management Control' },
+      { code: '5.13', title: 'Electromagnetic Environment (EMI/HIRF)' },
+      { code: '5.14', title: 'Typical Electronic / Digital Aircraft Systems' },
+    ],
+  },
+  {
+    code: 'M06',
+    number: 6,
+    title: 'Module 06 — Materials and Hardware',
+    categories: ['A1', 'A3', 'B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '6.1', title: 'Aircraft Materials — Ferrous' },
+      { code: '6.2', title: 'Aircraft Materials — Non-Ferrous' },
+      { code: '6.3', title: 'Composite and Non-Metallic Materials' },
+      { code: '6.4', title: 'Corrosion' },
+      { code: '6.5', title: 'Fasteners (Threads, Bolts, Rivets, Locking Devices)' },
+      { code: '6.6', title: 'Pipes and Unions' },
+      { code: '6.7', title: 'Springs' },
+      { code: '6.8', title: 'Bearings' },
+      { code: '6.9', title: 'Transmissions' },
+      { code: '6.10', title: 'Control Cables' },
+      { code: '6.11', title: 'Electrical Cables and Connectors' },
+    ],
+  },
+  {
+    code: 'M07A',
+    number: 7,
+    title: 'Module 07A — Maintenance Practices',
+    categories: ['A1', 'A3', 'B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '7.1', title: 'Safety Precautions — Aircraft and Workshop' },
+      { code: '7.2', title: 'Workshop Practices' },
+      { code: '7.3', title: 'Tools & Precision Measuring Equipment' },
+      { code: '7.4', title: 'Avionic General Test Equipment' },
+      { code: '7.5', title: 'Engineering Drawings, Diagrams and Standards' },
+      { code: '7.6', title: 'Fits and Clearances' },
+      { code: '7.7', title: 'Electrical Wiring Interconnection System (EWIS)' },
+      { code: '7.8', title: 'Riveting' },
+      { code: '7.9', title: 'Pipes and Hoses' },
+      { code: '7.10', title: 'Springs' },
+      { code: '7.11', title: 'Bearings (Inspection, Lubrication & Failure Analysis)' },
+      { code: '7.12', title: 'Transmissions' },
+      { code: '7.13', title: 'Control Cables' },
+      { code: '7.14', title: 'Material Handling (Sheet Metal, Composites)' },
+      { code: '7.15', title: 'Welding, Brazing, Soldering and Bonding' },
+      { code: '7.16', title: 'Aircraft Weight and Balance' },
+      { code: '7.17', title: 'Aircraft Handling and Storage' },
+      { code: '7.18', title: 'Disassembly, Inspection, Repair and Assembly (NDT)' },
+      { code: '7.19', title: 'Abnormal Events (Lightning, Heavy Landing, Bird Strike)' },
+      { code: '7.20', title: 'Maintenance Procedures' },
+    ],
+  },
+  {
+    code: 'M08',
+    number: 8,
+    title: 'Module 08 — Basic Aerodynamics',
+    categories: ['A1', 'A3', 'B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '8.1', title: 'Physics of the Atmosphere' },
+      { code: '8.2', title: 'Aerodynamics (Airfoils, Lift, Drag, Stall)' },
+      { code: '8.3', title: 'Theory of Flight' },
+      { code: '8.4', title: 'Flight Stability and Dynamics' },
+    ],
+  },
+  {
+    code: 'M09A',
+    number: 9,
+    title: 'Module 09A — Human Factors',
+    categories: ['A1', 'A3', 'B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '9.1', title: 'General & Safety Culture' },
+      { code: '9.2', title: 'Human Performance and Limitations' },
+      { code: '9.3', title: 'Social Psychology' },
+      { code: '9.4', title: 'Factors Affecting Performance (Fatigue, Stress, Shift Work)' },
+      { code: '9.5', title: 'Physical Environment' },
+      { code: '9.6', title: 'Tasks & Complex Systems' },
+      { code: '9.7', title: 'Communication & Shift Handover' },
+      { code: '9.8', title: 'Human Error (Reason Swiss Cheese, Dirty Dozen)' },
+      { code: '9.9', title: 'Hazards in the Workplace' },
+    ],
+  },
+  {
+    code: 'M10',
+    number: 10,
+    title: 'Module 10 — Aviation Legislation (DGCA CAR / EASA)',
+    categories: ['A1', 'A3', 'B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2'],
+    submodules: [
+      { code: '10.1', title: 'Regulatory Framework (ICAO, DGCA, Aircraft Act & Rules)' },
+      { code: '10.2', title: 'CAR-66 — Certifying Staff Maintenance Licensing' },
+      { code: '10.3', title: 'CAR-145 — Approved Maintenance Organisations' },
+      { code: '10.4', title: 'Air Operations (AOC, MEL, CDL, Tech Log)' },
+      { code: '10.5', title: 'Certification of Aircraft, Parts and Appliances (CAR-21)' },
+      { code: '10.6', title: 'CAR-M / CAR-CAMO Continuing Airworthiness' },
+      { code: '10.7', title: 'Applicable National & International Requirements (ADs, SBs, CRS)' },
+    ],
+  },
+  {
+    code: 'M11A',
+    number: 11,
+    title: 'Module 11A — Turbine Aeroplane Aerodynamics, Structures and Systems',
+    categories: ['A1', 'B1.1'],
+    submodules: [
+      { code: '11.1', title: 'Theory of Flight (High Speed, Transonic, Mach Trim)' },
+      { code: '11.2', title: 'Airframe Structures — General Concepts (Fail-Safe, Safe-Life)' },
+      { code: '11.3', title: 'Airframe Structures — Aeroplanes (Fuselage, Wings, Empennage)' },
+      { code: '11.4', title: 'Air Conditioning and Cabin Pressurisation (ATA 21)' },
+      { code: '11.5', title: 'Instruments / Avionic Systems (ATA 31/34)' },
+      { code: '11.6', title: 'Electrical Power (ATA 24)' },
+      { code: '11.7', title: 'Equipment and Furnishings (ATA 25)' },
+      { code: '11.8', title: 'Fire Protection (ATA 26)' },
+      { code: '11.9', title: 'Flight Controls (ATA 27)' },
+      { code: '11.10', title: 'Fuel Systems (ATA 28)' },
+      { code: '11.11', title: 'Hydraulic Power (ATA 29)' },
+      { code: '11.12', title: 'Ice and Rain Protection (ATA 30)' },
+      { code: '11.13', title: 'Landing Gear (ATA 32)' },
+      { code: '11.14', title: 'Lights (ATA 33)' },
+      { code: '11.15', title: 'Oxygen (ATA 35)' },
+      { code: '11.16', title: 'Pneumatic / Vacuum (ATA 36)' },
+      { code: '11.17', title: 'Water / Waste (ATA 38)' },
+      { code: '11.18', title: 'On Board Maintenance Systems (ATA 45)' },
+      { code: '11.19', title: 'Integrated Modular Avionics (ATA 42)' },
+      { code: '11.20', title: 'Cabin Systems (ATA 44)' },
+      { code: '11.21', title: 'Information Systems (ATA 46)' },
+    ],
+  },
+  {
+    code: 'M11B',
+    number: 11,
+    title: 'Module 11B — Piston Aeroplane Aerodynamics, Structures and Systems',
+    categories: ['B1.2'],
+    submodules: [
+      { code: '11.1', title: 'Theory of Flight — Piston Aeroplanes' },
+      { code: '11.2', title: 'Airframe Structures — General Concepts' },
+      { code: '11.3', title: 'Airframe Structures — Aeroplanes' },
+      { code: '11.4', title: 'Air Conditioning and Cabin Pressurisation (ATA 21)' },
+      { code: '11.5', title: 'Instruments / Avionic Systems' },
+      { code: '11.6', title: 'Electrical Power (ATA 24)' },
+      { code: '11.9', title: 'Flight Controls (ATA 27)' },
+      { code: '11.10', title: 'Fuel Systems (ATA 28)' },
+      { code: '11.11', title: 'Hydraulic Power (ATA 29)' },
+      { code: '11.13', title: 'Landing Gear (ATA 32)' },
+    ],
+  },
+  {
+    code: 'M12',
+    number: 12,
+    title: 'Module 12 — Helicopter Aerodynamics, Structures and Systems',
+    categories: ['A3', 'B1.3', 'B1.4'],
+    submodules: [
+      { code: '12.1', title: 'Theory of Flight — Rotary Wing Aerodynamics' },
+      { code: '12.2', title: 'Flight Control Systems (Collective, Cyclic, Anti-Torque)' },
+      { code: '12.3', title: 'Blade Tracking and Vibration Analysis' },
+      { code: '12.4', title: 'Transmissions (Gearboxes, Freewheel, Clutches)' },
+      { code: '12.5', title: 'Airframe Structures — Helicopters' },
+      { code: '12.6', title: 'Air Conditioning (ATA 21)' },
+      { code: '12.7', title: 'Instruments / Avionic Systems' },
+      { code: '12.8', title: 'Electrical Power (ATA 24)' },
+      { code: '12.11', title: 'Fuel Systems (ATA 28)' },
+      { code: '12.12', title: 'Hydraulic Power (ATA 29)' },
+      { code: '12.14', title: 'Landing Gear (ATA 32)' },
+    ],
+  },
+  {
+    code: 'M13',
+    number: 13,
+    title: 'Module 13 — Aircraft Aerodynamics, Structures and Systems (Avionics)',
+    categories: ['B2'],
+    submodules: [
+      { code: '13.1', title: 'Theory of Flight' },
+      { code: '13.2', title: 'Structures — General Concepts' },
+      { code: '13.3', title: 'Autoflight (ATA 22)' },
+      { code: '13.4', title: 'Communication / Navigation (ATA 23/34)' },
+      { code: '13.5', title: 'Electrical Power (ATA 24)' },
+      { code: '13.6', title: 'Equipment and Furnishings (ATA 25)' },
+      { code: '13.7', title: 'Flight Controls — Fly-By-Wire (ATA 27)' },
+      { code: '13.8', title: 'Instruments (ATA 31)' },
+      { code: '13.9', title: 'Lights (ATA 33)' },
+      { code: '13.10', title: 'On Board Maintenance Systems (ATA 45)' },
+      { code: '13.11', title: 'Air Conditioning & Cabin Pressurisation (ATA 21)' },
+      { code: '13.12', title: 'Fire Protection (ATA 26)' },
+      { code: '13.13', title: 'Fuel Systems (ATA 28)' },
+      { code: '13.14', title: 'Hydraulic Power (ATA 29)' },
+      { code: '13.15', title: 'Ice and Rain Protection (ATA 30)' },
+      { code: '13.16', title: 'Landing Gear (ATA 32)' },
+      { code: '13.20', title: 'Integrated Modular Avionics (ATA 42)' },
+    ],
+  },
+  {
+    code: 'M14',
+    number: 14,
+    title: 'Module 14 — Propulsion (Avionics)',
+    categories: ['B2'],
+    submodules: [
+      { code: '14.1', title: 'Turbine Engines (Overview & FADEC)' },
+      { code: '14.2', title: 'Engine Indicating Systems (EGT, EPR, N1/N2, Vibration)' },
+      { code: '14.3', title: 'Starting and Ignition Systems' },
+    ],
+  },
+  {
+    code: 'M15',
+    number: 15,
+    title: 'Module 15 — Gas Turbine Engine',
+    categories: ['A1', 'A3', 'B1.1', 'B1.3'],
+    submodules: [
+      { code: '15.1', title: 'Fundamentals (Brayton Cycle, Thrust, Efficiency)' },
+      { code: '15.2', title: 'Engine Performance' },
+      { code: '15.3', title: 'Inlet' },
+      { code: '15.4', title: 'Compressors (Axial, Centrifugal, Stall & Surge)' },
+      { code: '15.5', title: 'Combustion Section' },
+      { code: '15.6', title: 'Turbine Section' },
+      { code: '15.7', title: 'Exhaust & Thrust Reversers' },
+      { code: '15.8', title: 'Bearings and Seals' },
+      { code: '15.9', title: 'Lubricants and Fuels' },
+      { code: '15.10', title: 'Lubrication Systems' },
+      { code: '15.11', title: 'Fuel Systems & FADEC' },
+      { code: '15.12', title: 'Air Systems (Cooling, Bleed Air)' },
+      { code: '15.13', title: 'Starting and Ignition Systems' },
+      { code: '15.14', title: 'Engine Indication Systems' },
+      { code: '15.15', title: 'Power Augmentation Systems' },
+      { code: '15.16', title: 'Turbo-prop Engines' },
+      { code: '15.17', title: 'Turbo-shaft Engines' },
+      { code: '15.18', title: 'Auxiliary Power Units (APUs)' },
+      { code: '15.19', title: 'Powerplant Installation' },
+      { code: '15.20', title: 'Fire Protection Systems' },
+      { code: '15.21', title: 'Engine Monitoring and Ground Operation' },
+      { code: '15.22', title: 'Engine Storage and Preservation' },
+    ],
+  },
+  {
+    code: 'M16',
+    number: 16,
+    title: 'Module 16 — Piston Engine',
+    categories: ['B1.2', 'B1.4'],
+    submodules: [
+      { code: '16.1', title: 'Fundamentals (Otto Cycle, 4-Stroke)' },
+      { code: '16.2', title: 'Engine Performance' },
+      { code: '16.3', title: 'Engine Construction' },
+      { code: '16.4', title: 'Engine Fuel Systems (Carburettors, Fuel Injection)' },
+      { code: '16.5', title: 'Starting and Ignition Systems (Magnetos)' },
+      { code: '16.6', title: 'Induction, Exhaust and Cooling Systems' },
+      { code: '16.7', title: 'Supercharging / Turbocharging' },
+      { code: '16.8', title: 'Lubricants and Fuels' },
+      { code: '16.9', title: 'Lubrication Systems' },
+      { code: '16.10', title: 'Engine Indication Systems' },
+      { code: '16.11', title: 'Powerplant Installation' },
+      { code: '16.12', title: 'Engine Monitoring and Ground Operation' },
+      { code: '16.13', title: 'Engine Storage and Preservation' },
+    ],
+  },
+  {
+    code: 'M17A',
+    number: 17,
+    title: 'Module 17A — Propeller',
+    categories: ['A1', 'B1.1', 'B1.2'],
+    submodules: [
+      { code: '17.1', title: 'Fundamentals (Blade Element Theory, Beta Range)' },
+      { code: '17.2', title: 'Propeller Construction' },
+      { code: '17.3', title: 'Propeller Pitch Control (Constant Speed, Feathering)' },
+      { code: '17.4', title: 'Propeller Synchronising' },
+      { code: '17.5', title: 'Propeller Ice Protection' },
+      { code: '17.6', title: 'Propeller Maintenance (Balancing, Tracking, Repair)' },
+      { code: '17.7', title: 'Propeller Storage and Preservation' },
+    ],
+  },
+];
+
+export function getModulesForCategory(category: LicenseCategory): CAR66Module[] {
+  return CAR66_SYLLABUS.filter((m) => m.categories.includes(category));
+}
+
+export function getSubmodulesForModule(moduleCode: string): CAR66Submodule[] {
+  const normalized = (moduleCode || '').trim().toUpperCase();
+  const exact = CAR66_SYLLABUS.find((m) => m.code.toUpperCase() === normalized);
+  if (exact) return exact.submodules;
+  // Match numeric shorthand like "M7" -> "M07A" or "M11" -> "M11A"
+  const digits = normalized.replace(/[^0-9]/g, '');
+  if (digits) {
+    const byNum = CAR66_SYLLABUS.find((m) => m.number === Number(digits));
+    if (byNum) return byNum.submodules;
+  }
+  return [];
+}

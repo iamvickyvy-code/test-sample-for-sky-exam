@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Torque Titans — DGCA CAR-66 / EASA Part-66 Exam Practice</title>
+    <meta
+      name="description"
+      content="Cloud-based DGCA CAR-66 / EASA Part-66 mock exam platform and installable web app for aircraft maintenance engineers. Import question banks with OCR, run timed tests with auto-save, review bookmarks, and track analytics."
+    />
+    <meta property="og:title" content="Torque Titans — DGCA CAR-66 / EASA Part-66 Exam Practice" />
+    <meta
+      property="og:description"
+      content="Cloud-based DGCA CAR-66 / EASA Part-66 mock exam platform and installable web app for aircraft maintenance engineers. Import question banks with OCR, run timed tests with auto-save, review bookmarks, and track analytics."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Torque Titans" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('skyexam_theme_v1');
+          var theme = saved === 'light' || saved === 'dark' || saved === 'cyber' ? saved : 'cyber';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'cyber');
+        }
+      })();
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

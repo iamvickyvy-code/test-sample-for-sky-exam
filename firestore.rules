@@ -1,0 +1,590 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerified() && request.auth.token.email == 'iamvicky.vy@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin();
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isActiveAccount() {
+      return isAdmin()
+        || !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        || !('status' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPermissions(perms) {
+      return perms is map
+        && perms.keys().hasAll(['canUseAI', 'canImportOCR', 'canCreateBanks'])
+        && perms.keys().hasOnly(['canUseAI', 'canImportOCR', 'canCreateBanks'])
+        && perms.canUseAI is bool
+        && perms.canImportOCR is bool
+        && perms.canCreateBanks is bool;
+    }
+
+    // Pillar 2: Validation Blueprints (Anti-Update-Gap)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'targetCategory', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'targetCategory', 'role', 'status',
+          'themePreference', 'permissions', 'lastLoginAt', 'createdByAdmin',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.targetCategory is string && data.targetCategory in ['B1.1', 'B1.2', 'B1.3', 'B1.4', 'B2', 'A1', 'A3']
+        && (!('role' in data) || (data.role is string && data.role in ['student', 'admin']))
+        && (!('status' in data) || (data.status is string && data.status in ['active', 'inactive', 'blocked', 'revoked']))
+        && (!('themePreference' in data) || (data.themePreference is string && data.themePreference in ['cyber', 'dark', 'light']))
+        && (!('permissions' in data) || isValidPermissions(data.permissions))
+        && (!('lastLoginAt' in data) || (data.lastLoginAt is int && data.lastLoginAt >= 0))
+        && (!('createdByAdmin' in data) || data.createdByAdmin is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.uid is string && data.uid == adminId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.grantedBy is string && data.grantedBy.size() >= 1 && data.grantedBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSRSCard(data, userId, questionId) {
+      return data.keys().hasAll([
+          'userId', 'questionId', 'bankId', 'attempts', 'correctCount', 'incorrectCount',
+          'streak', 'easeFactor', 'intervalDays', 'lastResult', 'nextReviewAt',
+          'lastReviewedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'questionId', 'bankId', 'attempts', 'correctCount', 'incorrectCount',
+          'streak', 'easeFactor', 'intervalDays', 'lastResult', 'nextReviewAt',
+          'lastReviewedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && data.userId == userId && isValidId(data.userId)
+        && data.questionId is string && data.questionId == questionId && isValidId(data.questionId)
+        && data.bankId is string && isValidId(data.bankId)
+        && data.attempts is int && data.attempts >= 1 && data.attempts <= 10000
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.attempts
+        && data.incorrectCount is int && data.incorrectCount >= 0 && data.incorrectCount <= data.attempts
+        && data.streak is int && data.streak >= 0 && data.streak <= 10000
+        && data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 2.5
+        && data.intervalDays is number && data.intervalDays >= 0 && data.intervalDays <= 365
+        && data.lastResult is string && data.lastResult in ['correct', 'incorrect', 'skipped']
+        && data.nextReviewAt is int && data.nextReviewAt >= 0
+        && data.lastReviewedAt is int && data.lastReviewedAt >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDriveSource(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'moduleCode', 'driveFileId', 'name', 'mimeType',
+          'isFolder', 'webViewLink', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'moduleCode', 'driveFileId', 'name', 'mimeType',
+          'isFolder', 'webViewLink', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && data.userId == userId && isValidId(data.userId)
+        && data.moduleCode is string && data.moduleCode.size() >= 1 && data.moduleCode.size() <= 32
+        && data.driveFileId is string && data.driveFileId.size() >= 1 && data.driveFileId.size() <= 200
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 240
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 160
+        && data.isFolder is bool
+        && data.webViewLink is string && data.webViewLink.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBank(data) {
+      return data.keys().hasAll(['userId', 'title', 'moduleCode', 'category', 'description', 'questionCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'moduleCode', 'category', 'description', 'questionCount', 'scope', 'createdAt', 'updatedAt'])
+        && data.userId is string && isValidId(data.userId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.moduleCode is string && data.moduleCode.size() >= 1 && data.moduleCode.size() <= 32
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 32
+        && data.description is string && data.description.size() <= 500
+        && data.questionCount is int && data.questionCount >= 0 && data.questionCount <= 10000
+        && (!('scope' in data) || (data.scope is string && data.scope in ['private', 'global']))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOptions(opts) {
+      return opts is list
+        && opts.size() >= 2 && opts.size() <= 4
+        && opts[0] is string && opts[0].size() >= 1 && opts[0].size() <= 400
+        && opts[1] is string && opts[1].size() >= 1 && opts[1].size() <= 400
+        && (opts.size() < 3 || (opts[2] is string && opts[2].size() >= 1 && opts[2].size() <= 400))
+        && (opts.size() < 4 || (opts[3] is string && opts[3].size() >= 1 && opts[3].size() <= 400));
+    }
+
+    function isValidKeyPoints(pts) {
+      return pts is list
+        && pts.size() <= 5
+        && (pts.size() == 0 || (pts[0] is string && pts[0].size() >= 1 && pts[0].size() <= 240));
+    }
+
+    function isValidQuestion(data, bankId) {
+      return data.keys().hasAll(['userId', 'bankId', 'stem', 'options', 'correctIndex', 'explanation', 'topic', 'difficulty', 'bookmarked', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'userId', 'bankId', 'bankScope', 'stem', 'options', 'correctIndex', 'explanation',
+          'explanationSource', 'sourceReference', 'sourceUrl', 'keyPoints',
+          'topic', 'category', 'moduleCode', 'submodule', 'generatedBy',
+          'importBatchId', 'sourceDocument', 'sourceFilename', 'sourceQuestionNumber',
+          'sourcePage', 'supportingText', 'verificationStatus', 'approvalStatus',
+          'contentHash', 'difficulty', 'bookmarked', 'createdAt', 'updatedAt',
+          'questionType', 'provider', 'model', 'promptVersion', 'generationJobId'
+        ])
+        && data.userId is string && isValidId(data.userId)
+        && data.bankId is string && data.bankId == bankId && isValidId(data.bankId)
+        && (!('bankScope' in data) || (data.bankScope is string && data.bankScope in ['private', 'global']))
+        && data.stem is string && data.stem.size() >= 3 && data.stem.size() <= 1500
+        && isValidOptions(data.options)
+        && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex < data.options.size()
+        && data.explanation is string && data.explanation.size() <= 2000
+        && (!('explanationSource' in data) || (data.explanationSource is string && data.explanationSource in ['source', 'web', 'ai', 'none']))
+        && (!('sourceReference' in data) || (data.sourceReference is string && data.sourceReference.size() <= 240))
+        && (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 500))
+        && (!('keyPoints' in data) || isValidKeyPoints(data.keyPoints))
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120
+        && (!('category' in data) || (data.category is string && data.category.size() <= 32))
+        && (!('moduleCode' in data) || (data.moduleCode is string && data.moduleCode.size() <= 32))
+        && (!('submodule' in data) || (data.submodule is string && data.submodule.size() <= 120))
+        && (!('generatedBy' in data) || (data.generatedBy is string && data.generatedBy in ['manual', 'document_import', 'gemini_ocr', 'openai']))
+        && (!('importBatchId' in data) || (data.importBatchId is string && data.importBatchId.size() <= 128))
+        && (!('sourceDocument' in data) || (data.sourceDocument is string && data.sourceDocument.size() <= 240))
+        && (!('sourceFilename' in data) || (data.sourceFilename is string && data.sourceFilename.size() <= 240))
+        && (!('sourceQuestionNumber' in data) || (data.sourceQuestionNumber is string && data.sourceQuestionNumber.size() <= 32))
+        && (!('sourcePage' in data) || data.sourcePage == null || (data.sourcePage is int && data.sourcePage >= 1 && data.sourcePage <= 10000))
+        && (!('supportingText' in data) || (data.supportingText is string && data.supportingText.size() <= 600))
+        && (!('verificationStatus' in data) || (data.verificationStatus is string && data.verificationStatus in ['verified', 'unverified', 'unavailable']))
+        && (!('approvalStatus' in data) || (data.approvalStatus is string && data.approvalStatus in ['draft', 'pending_review', 'approved', 'rejected']))
+        && (!('contentHash' in data) || (data.contentHash is string && data.contentHash.size() <= 64))
+        && data.difficulty is string && data.difficulty in ['easy', 'medium', 'hard']
+        && data.bookmarked is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidImportBatch(data) {
+      return data.keys().hasAll([
+          'userId', 'uploadedByName', 'uploadedByEmail', 'targetBankId', 'targetBankTitle',
+          'bankScope', 'fileNames', 'fileSizes', 'category', 'moduleCode', 'submodule',
+          'totalDetected', 'importedCount', 'rejectedCount', 'duplicateCount', 'skippedCount',
+          'status', 'errors', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'uploadedByName', 'uploadedByEmail', 'targetBankId', 'targetBankTitle',
+          'bankScope', 'fileNames', 'fileSizes', 'category', 'moduleCode', 'submodule',
+          'totalDetected', 'importedCount', 'rejectedCount', 'duplicateCount', 'skippedCount',
+          'status', 'errors', 'createdAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.uploadedByName is string && data.uploadedByName.size() >= 1 && data.uploadedByName.size() <= 120
+        && data.uploadedByEmail is string && data.uploadedByEmail.size() <= 254
+        && data.targetBankId is string && data.targetBankId.size() <= 128
+        && data.targetBankTitle is string && data.targetBankTitle.size() <= 160
+        && data.bankScope is string && data.bankScope in ['private', 'global']
+        && data.fileNames is list && data.fileNames.size() >= 1 && data.fileNames.size() <= 20
+        && data.fileSizes is list && data.fileSizes.size() >= 1 && data.fileSizes.size() <= 20
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 32
+        && data.moduleCode is string && data.moduleCode.size() >= 1 && data.moduleCode.size() <= 32
+        && data.submodule is string && data.submodule.size() <= 120
+        && data.totalDetected is int && data.totalDetected >= 0 && data.totalDetected <= 10000
+        && data.importedCount is int && data.importedCount >= 0 && data.importedCount <= 10000
+        && data.rejectedCount is int && data.rejectedCount >= 0 && data.rejectedCount <= 10000
+        && data.duplicateCount is int && data.duplicateCount >= 0 && data.duplicateCount <= 10000
+        && data.skippedCount is int && data.skippedCount >= 0 && data.skippedCount <= 10000
+        && data.status is string && data.status in ['completed', 'partial', 'failed']
+        && data.errors is list && data.errors.size() <= 50
+        && data.createdAt is timestamp;
+    }
+
+    function isValidExplanationCache(data, hashId) {
+      return data.keys().hasAll([
+          'contentHash', 'explanation', 'explanationSource', 'sourceReference',
+          'sourceUrl', 'keyPoints', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'contentHash', 'explanation', 'explanationSource', 'sourceReference',
+          'sourceUrl', 'keyPoints', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.contentHash is string && data.contentHash == hashId && isValidId(data.contentHash) && data.contentHash.size() <= 64
+        && data.explanation is string && data.explanation.size() >= 1 && data.explanation.size() <= 2000
+        && data.explanationSource is string && data.explanationSource in ['web', 'ai']
+        && data.sourceReference is string && data.sourceReference.size() <= 240
+        && data.sourceUrl is string && data.sourceUrl.size() <= 500
+        && isValidKeyPoints(data.keyPoints)
+        && data.createdBy is string && data.createdBy == request.auth.uid && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStringIdList(arr, maxLen, minLen) {
+      return arr is list
+        && arr.size() >= minLen && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 128));
+    }
+
+    function isValidExamSession(data) {
+      return data.keys().hasAll([
+          'userId', 'bankId', 'title', 'moduleCode', 'mode', 'status',
+          'timed', 'durationSeconds', 'remainingSeconds', 'passingPercent',
+          'negativeMarking', 'currentIndex', 'questionIds', 'answers', 'questionTimes', 'prolongedQuestionIds',
+          'flaggedIds', 'scorePercent', 'correctCount', 'incorrectCount',
+          'skippedCount', 'passed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'bankId', 'title', 'moduleCode', 'mode', 'status',
+          'timed', 'durationSeconds', 'remainingSeconds', 'passingPercent',
+          'negativeMarking', 'currentIndex', 'questionIds', 'answers', 'questionTimes', 'prolongedQuestionIds',
+          'flaggedIds', 'scorePercent', 'correctCount', 'incorrectCount',
+          'skippedCount', 'passed', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == request.auth.uid && isValidId(data.userId)
+        && data.bankId is string && isValidId(data.bankId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.moduleCode is string && data.moduleCode.size() >= 1 && data.moduleCode.size() <= 32
+        && data.mode is string && data.mode in ['bank', 'bookmarks', 'incorrect', 'spaced']
+        && data.status is string && data.status in ['in_progress', 'completed']
+        && data.timed is bool
+        && data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 28800
+        && data.remainingSeconds is int && data.remainingSeconds >= 0 && data.remainingSeconds <= 28800
+        && data.passingPercent is number && data.passingPercent >= 1 && data.passingPercent <= 100
+        && data.negativeMarking is number && data.negativeMarking >= 0 && data.negativeMarking <= 1
+        && data.currentIndex is int && data.currentIndex >= 0 && data.currentIndex <= 500
+        && isValidStringIdList(data.questionIds, 500, 1)
+        && data.answers is map && data.answers.size() <= 500
+        && (!('questionTimes' in data) || (data.questionTimes is map && data.questionTimes.size() <= 500))
+        && (!('prolongedQuestionIds' in data) || isValidStringIdList(data.prolongedQuestionIds, 500, 0))
+        && isValidStringIdList(data.flaggedIds, 500, 0)
+        && data.scorePercent is number && data.scorePercent >= 0 && data.scorePercent <= 100
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 500
+        && data.incorrectCount is int && data.incorrectCount >= 0 && data.incorrectCount <= 500
+        && data.skippedCount is int && data.skippedCount >= 0 && data.skippedCount <= 500
+        && data.passed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function ownsParentBank(bankId) {
+      return exists(/databases/$(database)/documents/banks/$(bankId))
+        && get(/databases/$(database)/documents/banks/$(bankId)).data.userId == request.auth.uid;
+    }
+
+    function isGlobalParentBank(bankId) {
+      return exists(/databases/$(database)/documents/banks/$(bankId))
+        && ('scope' in get(/databases/$(database)/documents/banks/$(bankId)).data)
+        && get(/databases/$(database)/documents/banks/$(bankId)).data.scope == 'global';
+    }
+
+    // Super Admin Registry Collection
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isBootstrapAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminId)
+        && isValidAdminRecord(incoming(), adminId)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // Pillar 6: PII Isolated Users Collection (Owner or Super Admin only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrapAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && incoming().uid == request.auth.uid
+            && (!('role' in incoming()) || incoming().role == 'student')
+            && (!('status' in incoming()) || incoming().status == 'active')
+            && (!('createdByAdmin' in incoming()) || incoming().createdByAdmin == false)
+          )
+        );
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isOwner(userId)
+            && (!('status' in existing()) || existing().status == 'active')
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'targetCategory', 'themePreference', 'lastLoginAt', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isBootstrapAdmin() && isValidId(userId) && userId != request.auth.uid;
+
+      // Spaced Repetition Schedule Cards per Question (Strictly Owner-Scoped or Admin)
+      match /srsCards/{questionId} {
+        allow get: if isValidId(userId) && isValidId(questionId) && ((isOwner(userId) && existing().userId == request.auth.uid) || isAdmin());
+        allow list: if (isOwner(userId) && existing().userId == request.auth.uid) || isBootstrapAdmin();
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(questionId)
+          && isOwner(userId)
+          && isValidSRSCard(incoming(), userId, questionId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isActiveAccount();
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(questionId)
+          && isOwner(userId)
+          && isValidSRSCard(incoming(), userId, questionId)
+          && existing().userId == request.auth.uid
+          && incoming().userId == existing().userId
+          && incoming().questionId == existing().questionId
+          && incoming().bankId == existing().bankId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isActiveAccount()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'attempts', 'correctCount', 'incorrectCount', 'streak',
+            'easeFactor', 'intervalDays', 'lastResult', 'nextReviewAt',
+            'lastReviewedAt', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isValidId(userId) && isValidId(questionId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Google Drive Verification Sources mapped per CAR-66 Module (Strictly Owner-Scoped or Admin)
+      match /driveSources/{sourceId} {
+        allow get: if isValidId(userId) && isValidId(sourceId) && ((isOwner(userId) && existing().userId == request.auth.uid) || isAdmin());
+        allow list: if (isOwner(userId) && existing().userId == request.auth.uid) || isBootstrapAdmin();
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(sourceId)
+          && isOwner(userId)
+          && isValidDriveSource(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isActiveAccount();
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(sourceId)
+          && isOwner(userId)
+          && isValidDriveSource(incoming(), userId)
+          && existing().userId == request.auth.uid
+          && incoming().userId == existing().userId
+          && incoming().driveFileId == existing().driveFileId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isActiveAccount()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'moduleCode', 'name', 'webViewLink', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isValidId(userId) && isValidId(sourceId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Question Banks Collection (Student-Private Owner-Scoped OR Shared Common Bank Read-Only for Students)
+    match /banks/{bankId} {
+      allow get: if isSignedIn() && isValidId(bankId) && (
+        existing().userId == request.auth.uid
+        || (('scope' in existing()) && existing().scope == 'global')
+        || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid
+        || (('scope' in existing()) && existing().scope == 'global')
+        || isBootstrapAdmin()
+      );
+      allow create: if isVerified()
+        && isValidId(bankId)
+        && isValidBank(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerified()
+        && isValidId(bankId)
+        && isValidBank(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isVerified() && isValidId(bankId) && isAdmin();
+
+      // Pillar 1: Master Gate Subcollection for Questions
+      match /questions/{questionId} {
+        allow get: if isSignedIn()
+          && isValidId(bankId)
+          && isValidId(questionId)
+          && (
+            (existing().userId == request.auth.uid && ownsParentBank(bankId))
+            || (('bankScope' in existing()) && existing().bankScope == 'global')
+            || isGlobalParentBank(bankId)
+            || isAdmin()
+          );
+        allow list: if isSignedIn() && (
+          existing().userId == request.auth.uid
+          || (('bankScope' in existing()) && existing().bankScope == 'global')
+          || isGlobalParentBank(bankId)
+          || isBootstrapAdmin()
+        );
+        allow create: if isVerified()
+          && isValidId(bankId)
+          && isValidId(questionId)
+          && isValidQuestion(incoming(), bankId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isAdmin();
+        allow update: if isVerified()
+          && isValidId(bankId)
+          && isValidId(questionId)
+          && isValidQuestion(incoming(), bankId)
+          && incoming().userId == existing().userId
+          && incoming().bankId == existing().bankId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && isAdmin();
+        allow delete: if isVerified()
+          && isValidId(bankId)
+          && isValidId(questionId)
+          && isAdmin();
+      }
+    }
+
+    // Question Bank Import History (Owner-Scoped + Admin Read All; Immutable Audit Records)
+    match /importBatches/{batchId} {
+      allow get: if isSignedIn() && isValidId(batchId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if (isSignedIn() && existing().userId == request.auth.uid) || isBootstrapAdmin();
+      allow create: if isVerified()
+        && isValidId(batchId)
+        && isValidImportBatch(incoming())
+        && incoming().createdAt == request.time
+        && isActiveAccount()
+        && (isAdmin() || incoming().bankScope == 'private');
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(batchId);
+    }
+
+    // Cached Web / AI Explanations (Direct lookup by normalized contentHash)
+    match /explanationCache/{hashId} {
+      allow get: if isSignedIn() && isValidId(hashId);
+      allow list: if isBootstrapAdmin();
+      allow create: if isVerified()
+        && isValidId(hashId)
+        && isValidExplanationCache(incoming(), hashId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isActiveAccount();
+      allow update: if isVerified()
+        && isValidId(hashId)
+        && isValidExplanationCache(incoming(), hashId)
+        && incoming().contentHash == existing().contentHash
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().createdBy == request.auth.uid
+            && isActiveAccount()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'explanation', 'explanationSource', 'sourceReference', 'sourceUrl', 'keyPoints', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(hashId);
+    }
+
+    // Exam Sessions Collection (Auto-Save + Terminal Lock on 'completed'; Supports Private & Common Banks)
+    match /examSessions/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if (isSignedIn() && existing().userId == request.auth.uid) || isBootstrapAdmin();
+      allow create: if isVerified()
+        && isValidId(sessionId)
+        && isValidExamSession(incoming())
+        && incoming().status == 'in_progress'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isActiveAccount()
+        && (
+          incoming().mode != 'bank'
+          || ownsParentBank(incoming().bankId)
+          || isGlobalParentBank(incoming().bankId)
+        );
+      allow update: if isVerified()
+        && isValidId(sessionId)
+        && isValidExamSession(incoming())
+        && incoming().userId == existing().userId
+        && incoming().bankId == existing().bankId
+        && incoming().mode == existing().mode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().userId == request.auth.uid
+            && existing().status == 'in_progress'
+            && isActiveAccount()
+            && (
+              (
+                incoming().status == 'in_progress'
+                && incoming().diff(existing()).affectedKeys().hasOnly(['answers', 'questionTimes', 'prolongedQuestionIds', 'flaggedIds', 'currentIndex', 'remainingSeconds', 'updatedAt'])
+              )
+              ||
+              (
+                incoming().status == 'completed'
+                && incoming().diff(existing()).affectedKeys().hasOnly([
+                  'status', 'answers', 'questionTimes', 'prolongedQuestionIds', 'flaggedIds', 'currentIndex', 'remainingSeconds',
+                  'scorePercent', 'correctCount', 'incorrectCount', 'skippedCount', 'passed', 'updatedAt'
+                ])
+              )
+            )
+          )
+        );
+      allow delete: if isVerified() && isValidId(sessionId) && (isAdmin() || existing().userId == request.auth.uid);
+    }
+  }
+}

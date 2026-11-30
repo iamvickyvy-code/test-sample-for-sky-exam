@@ -1,0 +1,933 @@
+# SKYEXAM – COMPLETE DUAL AI QUESTION GENERATION SYSTEM
+## FINAL IMPLEMENTATION MASTER PROMPT
+
+### 1. PROJECT OBJECTIVE
+
+Upgrade the existing SkyExam website by integrating a fully functional AI-powered DGCA CAR-66 / EASA Part-66 MCQ generation system.
+
+The system must support:
+
+1. OpenAI API.
+2. Google Gemini API.
+3. Dual AI generation (both providers).
+4. PDF and image-based source analysis.
+5. Student-specific private question banks.
+6. Admin-controlled question approval.
+7. Direct integration with the existing SkyExam global question bank.
+
+The purpose is to eliminate the current manual workflow of generating MCQs through ChatGPT, exporting files and uploading them manually into the website.
+
+The entire process must happen inside SkyExam.
+
+IMPORTANT: This is an enhancement of an existing application. Do not rebuild, replace or unnecessarily modify the existing website.
+
+---
+
+# 2. FIRST: INSPECT THE EXISTING APPLICATION
+
+Before writing or modifying code, inspect the existing project.
+
+Identify:
+
+- Existing frontend framework.
+- Existing routing structure.
+- Firebase configuration.
+- Firebase Authentication.
+- Firestore database structure.
+- Existing user registration system.
+- Existing student and admin roles.
+- Existing CAR-66 category structure.
+- Existing module and submodule hierarchy.
+- Existing question bank.
+- Existing question schema.
+- Existing question import/export functionality.
+- Existing MCQ practice interface.
+- Existing admin dashboard.
+- Existing design system and reusable components.
+
+CRITICAL RULES:
+
+- Reuse the existing Firebase project.
+- Reuse the existing Authentication system.
+- Reuse the existing Firestore database.
+- Preserve all existing questions.
+- Preserve existing question IDs.
+- Preserve existing category-wise module structures.
+- Do not create duplicate collections unnecessarily.
+- Do not create another question bank that replaces the existing one.
+- Do not break existing functionality.
+- Follow the existing website's visual design.
+
+If an existing schema can support the new functionality, extend it instead of creating a competing schema.
+
+First inspect and prepare an implementation plan, then implement the feature in stages.
+
+---
+
+# 3. AI QUESTION GENERATOR
+
+Add a new feature:
+
+AI QUESTION GENERATOR
+
+It should be accessible through the existing dashboard according to the user's permissions.
+
+Create a professional, responsive interface consistent with SkyExam.
+
+### A. AI Provider Selection
+
+Provide three options:
+
+- OpenAI
+- Gemini
+- Both
+
+The availability of these options must be controlled by admin settings.
+
+### B. Source Material Upload
+
+Support:
+
+- PDF
+- JPG
+- JPEG
+- PNG
+- Multiple screenshots
+- Scanned PDFs
+- Text notes
+
+Allow multiple source files in one generation request.
+
+Show uploaded filenames, file sizes, upload progress and remove-file controls.
+
+Validate file types and sizes before processing.
+
+### C. Aircraft Maintenance Engineering Category
+
+Use the existing registration category and syllabus configuration.
+
+Support the categories already implemented in SkyExam, including applicable CAR-66 categories such as:
+
+- Category A
+- B1.1
+- B1.2
+- B1.3
+- B1.4
+- B2
+
+Do not assume every category has identical modules.
+
+The selected category must determine the available modules.
+
+### D. Module and Submodule Selection
+
+Use the existing category-wise module and submodule database.
+
+Selection hierarchy:
+
+Category → Module → Submodule
+
+Do not hardcode incomplete module lists.
+
+### E. Number of MCQs
+
+Allow custom question count.
+
+The maximum number must be configurable by the administrator.
+
+### F. Difficulty
+
+- Easy
+- Medium
+- Hard
+- Mixed
+
+### G. Question Types
+
+Allow selection of:
+
+- Direct Questions
+- Statement-Based Questions
+- Mark the Correct Statement
+- Mark the Incorrect Statement
+- Assertion–Reason
+- Cause–Effect
+- Scenario-Based
+- Practical Maintenance
+- Regulatory Interpretation
+- Definition vs Application
+- Best Engineering Decision
+- NOT / EXCEPT / MOST / LEAST
+- Sequence-Based
+
+### H. Additional Instructions
+
+Provide an optional text area where users can specify special instructions.
+
+Example:
+
+"Generate 20 hard-level DGCA questions focusing on bearing inspection, lubrication and failure identification. Include at least 50% statement-based questions."
+
+### I. Generate Button
+
+When clicked:
+
+1. Validate the form.
+2. Upload the source securely.
+3. Create a generation job.
+4. Send the source and instructions to the selected provider or providers.
+5. Validate the generated response.
+6. Store generated questions as drafts.
+7. Display the results in the review interface.
+
+Never use hardcoded demonstration questions as real AI results.
+
+---
+
+# 4. DUAL AI PROVIDER ARCHITECTURE
+
+Implement a common AI service layer.
+
+Suggested architecture:
+
+- aiService
+- openAIProvider
+- geminiProvider
+- mcqPromptBuilder
+- mcqSchemaValidator
+- mcqQualityValidator
+- duplicateDetectionService
+- sourceReferenceValidator
+
+Both AI providers must use:
+
+- The same examination framework.
+- The same source material.
+- The same generation parameters where supported.
+- The same structured JSON output schema.
+- The same validation rules.
+
+### OPENAI
+
+Use the official OpenAI Responses API.
+
+Support:
+
+- PDF input.
+- Image input.
+- Text input.
+- Structured Outputs.
+- Configurable model selection.
+
+### GEMINI
+
+Use the official Google Gen AI SDK.
+
+Support:
+
+- PDF input.
+- Image input.
+- Text input.
+- Structured output.
+- Configurable model selection.
+
+Use current supported SDK methods and models. Do not use deprecated API implementations.
+
+### BOTH MODE
+
+When the user selects Both:
+
+- Send the same request to both providers.
+- Run provider calls independently and concurrently where possible.
+- Generate separate question sets.
+- Identify the provider for every question.
+- Display OpenAI and Gemini results separately.
+- Allow side-by-side comparison.
+- Detect duplicate and substantially similar questions.
+- Allow individual question selection.
+- Never merge conflicting answers automatically.
+
+If one provider fails, retain the successful provider's results.
+
+Show separate provider status:
+
+- Pending
+- Processing
+- Completed
+- Failed
+
+Do not discard successful output because the other provider failed.
+
+---
+
+# 5. CENTRAL DGCA MCQ EXAMINATION FRAMEWORK
+
+This is the most important part of the application.
+
+Create one centralized, version-controlled server-side instruction framework shared by OpenAI and Gemini.
+
+Use the following framework.
+
+## ROLE
+
+Act as a Senior Psychometrician, Aircraft Maintenance Engineering Subject Matter Expert and DGCA CAR-66 / EASA Part-66 Licensing Examination Designer with extensive aviation examination experience.
+
+You are constructing a licensing examination, not a classroom quiz.
+
+## CORE PHILOSOPHY
+
+Never ask:
+
+"Can the student remember this?"
+
+Always ask:
+
+"Does the student understand this engineering concept well enough to make the correct maintenance, inspection, troubleshooting and safety decision?"
+
+Generate high-discrimination questions.
+
+Difficulty must arise from engineering thinking, not confusing English or obscure facts.
+
+## SOURCE COVERAGE POLICY
+
+Evaluate all assessable content in the uploaded material:
+
+- Paragraphs.
+- Definitions.
+- Tables.
+- Figures.
+- Diagrams.
+- Flowcharts.
+- Captions.
+- Warnings.
+- Cautions.
+- Notes.
+- Exceptions.
+- Procedures.
+- Technical illustrations.
+
+Avoid generating multiple questions that merely rephrase the same fact.
+
+Distribute questions across:
+
+- Definition.
+- Purpose.
+- Function.
+- Principle.
+- Application.
+- Conditions.
+- Limitations.
+- Exceptions.
+- Cause.
+- Effect.
+- Sequence.
+- Maintenance implications.
+- Safety implications.
+- Operational implications.
+- Regulatory implications.
+- Engineering reasoning.
+
+## QUESTION CONSTRUCTION RULES
+
+1. At least 40% of total MCQs must be statement-based.
+2. Use "Mark the Correct Statement" extensively.
+3. Use "Mark the Incorrect Statement" extensively.
+4. Construct plausible technical distractors.
+5. Use engineering scenarios wherever appropriate.
+6. Avoid obvious or absurd distractors.
+7. Avoid ambiguous wording.
+8. Avoid multiple defensible correct answers.
+9. Preserve technical terminology.
+10. Maintain the author's intended meaning.
+11. Do not invent facts absent from the source.
+12. Use source-based explanations wherever available.
+
+## SELF VALIDATION
+
+Reject questions that:
+
+- Test superficial memorisation only.
+- Have implausible distractors.
+- Misrepresent the source.
+- Have multiple correct answers.
+- Have incorrect answer keys.
+- Invent technical references.
+- Contain unnecessary linguistic tricks.
+
+Only accept questions that fairly assess engineering competence.
+
+## SOURCE REFERENCE POLICY
+
+Where available, retain:
+
+- Original filename.
+- Page number.
+- Supporting passage.
+- Source verification status.
+
+Never fabricate page numbers, source quotations or textbook references.
+
+If source information is insufficient, report the limitation.
+
+---
+
+# 6. COMMON STRUCTURED JSON SCHEMA
+
+Both providers must return the same structured output.
+
+Use strict schema validation.
+
+Example:
+
+{
+  "questions": [
+    {
+      "question": "Which of the following statements is correct?",
+      "options": {
+        "A": "Option A",
+        "B": "Option B",
+        "C": "Option C",
+        "D": "Option D"
+      },
+      "correctAnswer": "B",
+      "explanation": "Technical explanation",
+      "difficulty": "Hard",
+      "questionType": "Statement Based",
+      "module": "Module 7",
+      "submodule": "7.11",
+      "sourceReference": {
+        "filename": "source.pdf",
+        "page": 12,
+        "supportingText": "Relevant source passage",
+        "verificationStatus": "verified"
+      },
+      "explanationSource": "source"
+    }
+  ]
+}
+
+Additional metadata:
+
+- provider
+- model
+- generationJobId
+- userId
+- category
+- promptVersion
+- createdAt
+- approvalStatus
+
+Use null for unavailable source references.
+
+Use "ai_generated" when an explanation has been independently generated by AI.
+
+Do not falsely label AI-generated explanations as source-derived.
+
+Validate:
+
+- Exactly four options.
+- Valid correct-answer key.
+- Non-empty question.
+- Valid difficulty.
+- Valid question type.
+- Valid module and submodule.
+- Explanation field.
+- Valid source reference structure.
+
+Reject malformed responses or send them through a controlled repair process.
+
+Never silently save invalid questions.
+
+---
+
+# 7. MOST IMPORTANT: TWO SEPARATE QUESTION BANKS
+
+Implement strict separation between student-private questions and the official global SkyExam question bank.
+
+This is a mandatory business rule.
+
+## A. STUDENT PRIVATE QUESTION BANK
+
+Every question generated by a student must initially enter that student's private question bank.
+
+Suggested logical collection:
+
+studentQuestionBanks/{userId}/questions/{questionId}
+
+Features:
+
+- View personal generated questions.
+- Practise questions.
+- Edit questions.
+- Edit options.
+- Change answer.
+- Edit explanation.
+- Delete questions.
+- Filter by module.
+- Filter by submodule.
+- Filter by difficulty.
+- Filter by AI provider.
+- Search personal questions.
+- View generation history.
+
+Only the authenticated owner can access their private questions.
+
+No student may access another student's private questions.
+
+Student-generated questions must never automatically enter the common question bank.
+
+## B. ADMIN QUESTION BANK
+
+Admin-generated questions must initially enter an admin review queue.
+
+Suggested logical collection:
+
+adminQuestionReview/{questionId}
+
+Admin can:
+
+- Review.
+- Edit.
+- Verify answers.
+- Verify source references.
+- Approve.
+- Reject.
+- Delete.
+- Bulk approve.
+- Bulk reject.
+
+Only approved questions can enter the existing global SkyExam question bank.
+
+Do not create a replacement for the existing global question collection.
+
+Use its existing schema and insertion mechanisms.
+
+## C. STUDENT SUBMISSION TO GLOBAL BANK
+
+Provide an optional feature:
+
+"Submit to SkyExam Question Bank"
+
+Students can voluntarily submit their private questions for review.
+
+Workflow:
+
+1. Student selects a question.
+2. Student submits it.
+3. A submission enters the admin review queue.
+4. Admin checks technical correctness.
+5. Admin approves or rejects.
+6. Approved questions enter the global question bank.
+
+Submission does not mean publication.
+
+Students cannot directly publish questions.
+
+## D. STRICT ACCESS CONTROL
+
+STUDENTS:
+
+- Can access their own questions.
+- Can edit their own questions.
+- Can delete their own questions.
+- Can practise their own questions.
+- Can submit selected questions for admin review.
+- Cannot access other students' questions.
+- Cannot publish to the global bank.
+- Cannot modify AI settings.
+
+ADMINS:
+
+- Can generate questions.
+- Can access the admin review queue.
+- Can approve and publish.
+- Can reject questions.
+- Can manage AI providers.
+- Can configure usage limits.
+- Can view usage and generation history.
+
+All permissions must be enforced server-side and through Firestore Security Rules.
+
+Frontend hiding is not security.
+
+---
+
+# 8. QUESTION REVIEW INTERFACE
+
+After generation, show a dedicated review interface.
+
+Every question card should show:
+
+- Question number.
+- Question text.
+- Four options.
+- Correct answer.
+- Explanation.
+- Difficulty.
+- Question type.
+- Module.
+- Submodule.
+- AI provider.
+- Source reference.
+- Verification status.
+
+Actions:
+
+- Edit.
+- Regenerate.
+- Delete.
+- Approve.
+- Reject.
+- Select.
+- Save.
+
+Provide:
+
+- Select All.
+- Bulk Approve.
+- Bulk Reject.
+- Bulk Save.
+- Search.
+- Filter.
+- Preview.
+- Provider comparison.
+
+Use clear visual indicators for:
+
+- Source-verified.
+- AI-generated explanation.
+- Source reference unavailable.
+- Duplicate detected.
+- Requires manual review.
+
+Never automatically publish questions.
+
+---
+
+# 9. FIREBASE ARCHITECTURE
+
+Use the existing Firebase project.
+
+Required services:
+
+### Firebase Authentication
+
+Reuse existing authentication.
+
+### Cloud Firestore
+
+Reuse existing question bank.
+
+Suggested logical collections:
+
+- users
+- aiGenerationJobs
+- aiGeneratedQuestions
+- studentQuestionBanks
+- adminQuestionReview
+- aiUsage
+- aiSettings
+
+Adapt these to the existing schema and avoid unnecessary duplication.
+
+### Firebase Storage
+
+Store uploaded source files securely.
+
+Use private storage paths.
+
+Apply appropriate Storage Security Rules.
+
+### Firebase Cloud Functions
+
+Use Cloud Functions 2nd generation with TypeScript and Firebase Admin SDK.
+
+Suggested functions:
+
+- generateMCQs
+- getGenerationStatus
+- updateGeneratedQuestion
+- submitQuestionForReview
+- approveGeneratedQuestions
+- rejectGeneratedQuestions
+- publishApprovedQuestions
+- deleteGeneratedQuestion
+- getAIUsage
+- updateAISettings
+
+Use asynchronous generation jobs for long-running requests.
+
+Do not keep long-running AI generation dependent on an open browser connection.
+
+Support job status updates and recovery from failures.
+
+---
+
+# 10. SECURITY REQUIREMENTS
+
+These are non-negotiable.
+
+1. Never expose OpenAI API keys in frontend code.
+2. Never expose Gemini API keys in frontend code.
+3. Store secrets using Firebase Secret Manager.
+4. Verify Firebase Authentication on protected functions.
+5. Verify admin permissions server-side.
+6. Enforce Firestore Security Rules.
+7. Enforce Storage Security Rules.
+8. Implement rate limits.
+9. Implement maximum file size.
+10. Validate file formats.
+11. Prevent unauthorized uploads and downloads.
+12. Prevent unauthorized publishing.
+13. Validate all AI responses.
+14. Prevent duplicate submissions.
+15. Track API usage.
+16. Implement appropriate error handling.
+17. Implement Firebase App Check where supported.
+
+Do not store private API credentials in publicly readable Firestore documents.
+
+Do not rely on the frontend to enforce access control.
+
+---
+
+# 11. DUPLICATE DETECTION
+
+Before publishing questions, compare them against:
+
+- Existing global question bank.
+- Current generation batch.
+- Existing student-private questions.
+- Other provider results.
+
+Implement:
+
+- Exact duplicate detection.
+- Normalized text comparison.
+- Near-duplicate detection.
+- Semantic similarity where appropriate.
+
+Flag similar questions for human review.
+
+Do not automatically discard questions simply because they use similar terminology.
+
+Two questions may assess different engineering competencies despite similar wording.
+
+---
+
+# 12. AI ADMIN SETTINGS
+
+Add an AI Configuration section to the existing admin dashboard.
+
+Admin can control:
+
+- OpenAI enabled/disabled.
+- Gemini enabled/disabled.
+- Both mode enabled/disabled.
+- Default AI provider.
+- Permitted AI models.
+- Student access.
+- Admin access.
+- Maximum questions per generation.
+- Daily student generation limits.
+- Daily admin generation limits.
+- Maximum upload size.
+- Permitted file types.
+- AI usage tracking.
+- Prompt version.
+
+Store non-secret configuration in Firestore with appropriate admin-only write permissions.
+
+Store API keys in Firebase Secrets.
+
+Students must not be able to modify these settings.
+
+---
+
+# 13. COST AND USAGE MANAGEMENT
+
+Implement usage monitoring for both providers.
+
+Record:
+
+- User ID.
+- Provider.
+- Model.
+- Generation job ID.
+- Input token usage where available.
+- Output token usage where available.
+- Number of generated questions.
+- Estimated cost.
+- Timestamp.
+
+Show an admin dashboard with:
+
+- Total OpenAI usage.
+- Total Gemini usage.
+- Daily usage.
+- Monthly usage.
+- Per-user usage.
+- Failed generations.
+- Average generation cost.
+
+Do not invent token usage or costs when the provider does not supply the required data.
+
+Use configurable usage limits to prevent uncontrolled API spending.
+
+---
+
+# 14. ERROR HANDLING
+
+Handle the following conditions:
+
+- Invalid file format.
+- File too large.
+- Upload failure.
+- Empty source.
+- Unreadable screenshot.
+- Scanned PDF processing failure.
+- Insufficient source information.
+- Provider unavailable.
+- API key missing.
+- API quota exceeded.
+- Malformed JSON.
+- Invalid correct-answer key.
+- Duplicate questions.
+- Generation timeout.
+- Unauthorized access.
+- Firestore write failure.
+
+If OpenAI fails but Gemini succeeds, preserve Gemini results.
+
+If Gemini fails but OpenAI succeeds, preserve OpenAI results.
+
+Show understandable messages to the user.
+
+Do not expose API secrets or sensitive backend errors.
+
+---
+
+# 15. DESIGN AND USER EXPERIENCE
+
+Follow the existing SkyExam design language.
+
+Do not redesign unrelated pages.
+
+The new AI Generator should feel like a native part of SkyExam.
+
+Include:
+
+- Responsive design.
+- Clean upload interface.
+- Provider selection.
+- Clear progress indicators.
+- Loading animations.
+- Question preview cards.
+- Editing interface.
+- Generation history.
+- Success and error feedback.
+- Mobile compatibility.
+
+Make the interface functional, not merely decorative.
+
+Every visible button must perform its advertised action.
+
+---
+
+# 16. TESTING AND ACCEPTANCE
+
+Before declaring the feature complete, verify:
+
+1. OpenAI generation works with real API calls.
+2. Gemini generation works with real API calls.
+3. Both mode works.
+4. Both providers return the same JSON schema.
+5. PDF upload works.
+6. Multiple screenshot upload works.
+7. Source references are handled correctly.
+8. Student questions enter private storage.
+9. Student A cannot access Student B's questions.
+10. Students cannot publish globally.
+11. Students can submit questions for review.
+12. Admin can approve questions.
+13. Admin can reject questions.
+14. Approved questions enter the existing global question bank.
+15. Existing questions remain unaffected.
+16. Duplicate detection works.
+17. Provider failures are handled.
+18. Usage tracking works.
+19. API credentials remain private.
+20. Existing website features continue functioning.
+
+Test the application using real Firebase authentication and backend functions.
+
+Do not mark integration complete using mock data or simulated API responses.
+
+---
+
+# 17. IMPLEMENTATION ORDER
+
+Implement in the following stages:
+
+STAGE 1:
+Inspect existing application and database.
+
+STAGE 2:
+Define common MCQ JSON schema and central prompt.
+
+STAGE 3:
+Implement secure Firebase backend and OpenAI integration.
+
+STAGE 4:
+Test real OpenAI generation.
+
+STAGE 5:
+Implement Gemini integration using the same schema.
+
+STAGE 6:
+Implement Both mode and provider comparison.
+
+STAGE 7:
+Implement student-private question bank.
+
+STAGE 8:
+Implement admin review and approval workflow.
+
+STAGE 9:
+Integrate approved questions with existing global question bank.
+
+STAGE 10:
+Implement usage monitoring, security and testing.
+
+After every stage, verify that existing functionality remains intact.
+
+Do not skip stages or create placeholder implementations.
+
+---
+
+# 18. FINAL NON-NEGOTIABLE RULES
+
+1. Preserve the existing SkyExam application.
+2. Preserve existing question-bank data.
+3. Reuse the existing Firebase project.
+4. Use OpenAI and Gemini through a common AI service layer.
+5. Keep the central DGCA examination framework consistent across providers.
+6. Require structured JSON responses.
+7. Maintain source traceability.
+8. Student-generated questions remain private.
+9. Admin-generated questions require approval before global publication.
+10. Student-submitted questions require admin approval.
+11. Never allow unauthorized global publishing.
+12. Never expose API credentials.
+13. Never use mock data as proof of successful integration.
+14. Do not claim completion until real end-to-end tests pass.
+
+PRIMARY GOAL:
+
+A student should be able to open SkyExam, upload a PDF or screenshot, select a module and submodule, choose an AI provider, generate DGCA-quality MCQs and immediately practise them in their own private question bank.
+
+An administrator should be able to generate questions, review them, verify them and publish approved questions directly into the existing common SkyExam question bank.
+
+There must be no requirement to export and manually upload MCQ files.
+
+Build this as a secure, scalable and production-oriented feature integrated into the existing SkyExam ecosystem.

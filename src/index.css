@@ -1,0 +1,370 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Chakra Petch", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ============================================================================
+   MULTI-THEME SEMANTIC DESIGN TOKENS
+   Default: Cyber Aviation (#050505 + #00F5FF Neon Cyan + #FFE600 Electric Yellow)
+   ============================================================================ */
+:root,
+[data-theme="cyber"] {
+  --bg-canvas: #050505;
+  --bg-surface: #0b0e13;
+  --bg-surface-2: #121720;
+  --bg-surface-hover: #18202c;
+  --bg-header: rgba(5, 5, 5, 0.92);
+  --bg-input: #090c10;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-primary: #00f5ff;
+  --accent-primary-hover: #5ffaff;
+  --accent-primary-ink: #050505;
+  --accent-primary-soft: rgba(0, 245, 255, 0.12);
+
+  --accent-secondary: #ffe600;
+  --accent-secondary-ink: #050505;
+  --accent-secondary-soft: rgba(255, 230, 0, 0.14);
+
+  --border-subtle: rgba(0, 245, 255, 0.24);
+  --border-strong: rgba(0, 245, 255, 0.62);
+  --border-muted: #1e293b;
+
+  --glow-card: 0 0 0 1px rgba(0, 245, 255, 0.14), 0 8px 30px -12px rgba(0, 245, 255, 0.18);
+  --glow-accent: 0 0 20px rgba(0, 245, 255, 0.28);
+
+  --status-success: #00ff88;
+  --status-success-bg: rgba(0, 255, 136, 0.14);
+  --status-success-border: rgba(0, 255, 136, 0.72);
+  --status-success-glow: 0 0 22px rgba(0, 255, 136, 0.32);
+
+  --status-danger: #ff4757;
+  --status-danger-bg: rgba(255, 71, 87, 0.15);
+  --status-danger-border: rgba(255, 71, 87, 0.78);
+
+  --status-warn: #ffe600;
+  --status-warn-bg: rgba(255, 230, 0, 0.12);
+  --status-warn-border: rgba(255, 230, 0, 0.52);
+
+  --heading-stroke-color: #00f5ff;
+  --heading-stroke-width: 1.25px;
+  --chart-grid: rgba(0, 245, 255, 0.14);
+  --chart-axis: #94a3b8;
+  --chart-fill: rgba(0, 245, 255, 0.18);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0b111d;
+  --bg-surface: #121a2a;
+  --bg-surface-2: #192338;
+  --bg-surface-hover: #212e47;
+  --bg-header: rgba(11, 17, 29, 0.94);
+  --bg-input: #0e1522;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-primary: #38bdf8;
+  --accent-primary-hover: #7dd3fc;
+  --accent-primary-ink: #082f49;
+  --accent-primary-soft: rgba(56, 189, 248, 0.14);
+
+  --accent-secondary: #fbbf24;
+  --accent-secondary-ink: #1e293b;
+  --accent-secondary-soft: rgba(251, 191, 36, 0.15);
+
+  --border-subtle: #24324a;
+  --border-strong: #38bdf8;
+  --border-muted: #1e293b;
+
+  --glow-card: 0 4px 20px -8px rgba(0, 0, 0, 0.55);
+  --glow-accent: 0 0 14px rgba(56, 189, 248, 0.2);
+
+  --status-success: #34d399;
+  --status-success-bg: rgba(16, 185, 129, 0.16);
+  --status-success-border: rgba(52, 211, 153, 0.65);
+  --status-success-glow: 0 0 16px rgba(52, 211, 153, 0.26);
+
+  --status-danger: #fb7185;
+  --status-danger-bg: rgba(244, 63, 94, 0.16);
+  --status-danger-border: rgba(251, 113, 133, 0.68);
+
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.14);
+  --status-warn-border: rgba(251, 191, 36, 0.5);
+
+  --heading-stroke-color: transparent;
+  --heading-stroke-width: 0px;
+  --chart-grid: #24324a;
+  --chart-axis: #94a3b8;
+  --chart-fill: rgba(56, 189, 248, 0.2);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f5f7fb;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f1f5f9;
+  --bg-surface-hover: #e2e8f0;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-input: #ffffff;
+
+  --text-primary: #0b1f3a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+
+  --accent-primary: #0284c7;
+  --accent-primary-hover: #0369a1;
+  --accent-primary-ink: #ffffff;
+  --accent-primary-soft: rgba(2, 132, 199, 0.1);
+
+  --accent-secondary: #ca8a04;
+  --accent-secondary-ink: #ffffff;
+  --accent-secondary-soft: rgba(202, 138, 4, 0.12);
+
+  --border-subtle: #dbe4ef;
+  --border-strong: #0284c7;
+  --border-muted: #e2e8f0;
+
+  --glow-card: 0 2px 12px -4px rgba(11, 31, 58, 0.08);
+  --glow-accent: 0 2px 10px rgba(2, 132, 199, 0.2);
+
+  --status-success: #059669;
+  --status-success-bg: #ecfdf5;
+  --status-success-border: #10b981;
+  --status-success-glow: 0 0 14px rgba(16, 185, 129, 0.22);
+
+  --status-danger: #dc2626;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #ef4444;
+
+  --status-warn: #b45309;
+  --status-warn-bg: #fffbeb;
+  --status-warn-border: #f59e0b;
+
+  --heading-stroke-color: transparent;
+  --heading-stroke-width: 0px;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+  --chart-fill: rgba(2, 132, 199, 0.16);
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* ============================================================================
+   CYBER AVIATION & MULTI-THEME UTILITY CLASSES
+   ============================================================================ */
+.theme-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--glow-card);
+}
+
+.theme-card-interactive {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--glow-card);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.theme-card-interactive:hover {
+  border-color: var(--border-strong);
+}
+
+.theme-input {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.theme-input:focus {
+  border-color: var(--accent-primary);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-primary-soft);
+}
+
+.theme-btn-primary {
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  font-weight: 700;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+
+.theme-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-primary-hover);
+  box-shadow: var(--glow-accent);
+}
+
+.theme-btn-secondary {
+  background-color: var(--accent-secondary);
+  color: var(--accent-secondary-ink);
+  font-weight: 700;
+  transition: filter 150ms ease, transform 120ms ease;
+}
+
+.theme-btn-secondary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.theme-btn-outline {
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.theme-btn-outline:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-surface-hover);
+}
+
+/* Outlined display typography for key Cyber Aviation headings */
+[data-theme="cyber"] .heading-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.4px var(--accent-primary);
+  text-shadow: 0 0 18px rgba(0, 245, 255, 0.24);
+  letter-spacing: 0.02em;
+}
+
+[data-theme="dark"] .heading-outline,
+[data-theme="light"] .heading-outline {
+  color: var(--text-primary);
+  -webkit-text-stroke: 0;
+}
+
+[data-theme="cyber"] .heading-cyber-accent {
+  text-shadow: 0 0 22px rgba(0, 245, 255, 0.2);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   INTERACTIVE MCQ FEEDBACK ANIMATIONS (Respecting prefers-reduced-motion)
+   ============================================================================ */
+@keyframes mcqCorrectZoom {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.024);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mcqWrongShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-7px);
+  }
+  36% {
+    transform: translateX(7px);
+  }
+  54% {
+    transform: translateX(-5px);
+  }
+  72% {
+    transform: translateX(5px);
+  }
+  88% {
+    transform: translateX(-2px);
+  }
+}
+
+.mcq-option-correct {
+  background-color: var(--status-success-bg) !important;
+  border-color: var(--status-success-border) !important;
+  box-shadow: var(--status-success-glow);
+  animation: mcqCorrectZoom 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mcq-option-correct-static {
+  background-color: var(--status-success-bg) !important;
+  border-color: var(--status-success-border) !important;
+  box-shadow: var(--status-success-glow);
+}
+
+.mcq-option-wrong {
+  background-color: var(--status-danger-bg) !important;
+  border-color: var(--status-danger-border) !important;
+  animation: mcqWrongShake 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes sheetSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-slide-up {
+  animation: sheetSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* iPhone / iPad Safe-Area & Dynamic Viewport Helpers */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.min-h-dvh-safe {
+  min-height: 100dvh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

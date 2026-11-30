@@ -1,0 +1,539 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private profile, RBAC status, theme preference, permissions, and DGCA CAR-66 / EASA Part-66 license preferences for a registered candidate or admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID or admin pre-registered user ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the candidate."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified email address of the candidate."
+        },
+        "targetCategory": {
+          "type": "string",
+          "enum": ["B1.1", "B1.2", "B1.3", "B1.4", "B2", "A1", "A3"],
+          "description": "Assigned DGCA CAR-66 / EASA Part-66 license category."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"],
+          "description": "RBAC role of the account."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive", "blocked", "revoked"],
+          "description": "Lifecycle status controlled by Super Admin."
+        },
+        "themePreference": {
+          "type": "string",
+          "enum": ["cyber", "dark", "light"],
+          "description": "Persisted UI theme preference."
+        },
+        "permissions": {
+          "type": "object",
+          "description": "Per-user capability flags (canUseAI, canImportOCR for document import, canCreateBanks)."
+        },
+        "lastLoginAt": {
+          "type": "integer",
+          "description": "Epoch millisecond timestamp of last sign-in."
+        },
+        "createdByAdmin": {
+          "type": "boolean",
+          "description": "True if created/pre-registered from the Super Admin dashboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "targetCategory", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Registry Entry",
+      "description": "Verified Super Admin identity registry document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "QuestionBank": {
+      "title": "Question Bank",
+      "description": "A DGCA CAR-66 / EASA Part-66 question bank, either private to a student or published to the shared Common Question Bank (scope='global').",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Name of the question bank."
+        },
+        "moduleCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "CAR-66 / Part-66 module code (e.g., M10, M15, M11A)."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "License category tag (e.g., B1.1, B1.3, B2, All)."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Brief summary of topics covered in the bank."
+        },
+        "questionCount": {
+          "type": "integer",
+          "description": "Cached count of questions in this bank."
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["private", "global"],
+          "description": "Whether this question bank is student-private (default) or shared Common Question Bank (global)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": ["userId", "title", "moduleCode", "category", "description", "questionCount", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "A multiple-choice aviation maintenance exam question imported from a document or authored manually, with CAR-66 taxonomy and 3-tier explanations.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "bankId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent QuestionBank document ID."
+        },
+        "bankScope": {
+          "type": "string",
+          "enum": ["private", "global"],
+          "description": "Denormalized scope of the parent bank for fast read authorization."
+        },
+        "stem": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1500,
+          "description": "Question prompt text."
+        },
+        "options": {
+          "type": "array",
+          "description": "2 to 4 answer choice strings."
+        },
+        "correctIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the correct answer (0 to 3)."
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Technical explanation or CAR-66 reference."
+        },
+        "explanationSource": {
+          "type": "string",
+          "enum": ["source", "web", "ai", "none"],
+          "description": "Origin tier of the explanation."
+        },
+        "sourceReference": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "keyPoints": {
+          "type": "array"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "moduleCode": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "submodule": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "generatedBy": {
+          "type": "string",
+          "enum": ["manual", "document_import", "gemini_ocr", "openai"]
+        },
+        "importBatchId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sourceDocument": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "sourceFilename": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "sourceQuestionNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "sourcePage": {
+          "type": "integer"
+        },
+        "supportingText": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified", "unverified", "unavailable"]
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["draft", "pending_review", "approved", "rejected"]
+        },
+        "contentHash": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "hard"]
+        },
+        "bookmarked": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "bankId",
+        "stem",
+        "options",
+        "correctIndex",
+        "explanation",
+        "topic",
+        "difficulty",
+        "bookmarked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ImportBatch": {
+      "title": "Question Bank Import History Record",
+      "description": "Audit log of a Direct Question Bank Import execution, recording source files, CAR-66 mapping, counts, status, and error details.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uploadedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "uploadedByEmail": { "type": "string", "maxLength": 254 },
+        "targetBankId": { "type": "string", "maxLength": 128 },
+        "targetBankTitle": { "type": "string", "maxLength": 160 },
+        "bankScope": { "type": "string", "enum": ["private", "global"] },
+        "fileNames": { "type": "array" },
+        "fileSizes": { "type": "array" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "moduleCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "submodule": { "type": "string", "maxLength": 120 },
+        "totalDetected": { "type": "integer" },
+        "importedCount": { "type": "integer" },
+        "rejectedCount": { "type": "integer" },
+        "duplicateCount": { "type": "integer" },
+        "skippedCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["completed", "partial", "failed"] },
+        "errors": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "uploadedByName",
+        "uploadedByEmail",
+        "targetBankId",
+        "targetBankTitle",
+        "bankScope",
+        "fileNames",
+        "fileSizes",
+        "category",
+        "moduleCode",
+        "submodule",
+        "totalDetected",
+        "importedCount",
+        "rejectedCount",
+        "duplicateCount",
+        "skippedCount",
+        "status",
+        "errors",
+        "createdAt"
+      ]
+    },
+    "ExplanationCache": {
+      "title": "Explanation Cache Entry",
+      "description": "Cached web-grounded or AI-generated explanation keyed by normalized question hash.",
+      "type": "object",
+      "properties": {
+        "contentHash": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "explanationSource": { "type": "string", "enum": ["web", "ai"] },
+        "sourceReference": { "type": "string", "maxLength": 240 },
+        "sourceUrl": { "type": "string", "maxLength": 500 },
+        "keyPoints": { "type": "array" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "contentHash",
+        "explanation",
+        "explanationSource",
+        "sourceReference",
+        "sourceUrl",
+        "keyPoints",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExamSession": {
+      "title": "Exam Session",
+      "description": "A timed or untimed mock exam attempt with instant auto-save and terminal completion lock.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bankId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "moduleCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "mode": { "type": "string", "enum": ["bank", "bookmarks", "incorrect", "spaced"] },
+        "status": { "type": "string", "enum": ["in_progress", "completed"] },
+        "timed": { "type": "boolean" },
+        "durationSeconds": { "type": "integer" },
+        "remainingSeconds": { "type": "integer" },
+        "passingPercent": { "type": "number" },
+        "negativeMarking": { "type": "number" },
+        "currentIndex": { "type": "integer" },
+        "questionIds": { "type": "array" },
+        "answers": { "type": "object" },
+        "flaggedIds": { "type": "array" },
+        "scorePercent": { "type": "number" },
+        "correctCount": { "type": "integer" },
+        "incorrectCount": { "type": "integer" },
+        "skippedCount": { "type": "integer" },
+        "passed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "bankId",
+        "title",
+        "moduleCode",
+        "mode",
+        "status",
+        "timed",
+        "durationSeconds",
+        "remainingSeconds",
+        "passingPercent",
+        "negativeMarking",
+        "currentIndex",
+        "questionIds",
+        "answers",
+        "flaggedIds",
+        "scorePercent",
+        "correctCount",
+        "incorrectCount",
+        "skippedCount",
+        "passed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SRSCard": {
+      "title": "Spaced Repetition Card",
+      "description": "Per-question spaced-repetition schedule and historical accuracy state for a candidate.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bankId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attempts": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "incorrectCount": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "easeFactor": { "type": "number" },
+        "intervalDays": { "type": "number" },
+        "lastResult": { "type": "string", "enum": ["correct", "incorrect", "skipped"] },
+        "nextReviewAt": { "type": "integer" },
+        "lastReviewedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "questionId",
+        "bankId",
+        "attempts",
+        "correctCount",
+        "incorrectCount",
+        "streak",
+        "easeFactor",
+        "intervalDays",
+        "lastResult",
+        "nextReviewAt",
+        "lastReviewedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DriveSource": {
+      "title": "Google Drive Verification Source",
+      "description": "A Google Drive folder or reference manual file mapped to a CAR-66 / Part-66 module for grounded Gemini source verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moduleCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "driveFileId": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "isFolder": { "type": "boolean" },
+        "webViewLink": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "moduleCode",
+        "driveFileId",
+        "name",
+        "mimeType",
+        "isFolder",
+        "webViewLink",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private candidate profile, RBAC status, permissions, and theme preference documents."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Super Admin registry documents for RBAC verification."
+    },
+    "/users/{userId}/srsCards/{questionId}": {
+      "schema": { "$ref": "#/entities/SRSCard" },
+      "description": "Owner-scoped spaced repetition review schedules per question."
+    },
+    "/users/{userId}/driveSources/{sourceId}": {
+      "schema": { "$ref": "#/entities/DriveSource" },
+      "description": "Owner-scoped Google Drive folders and reference manuals mapped per CAR-66 module."
+    },
+    "/banks/{bankId}": {
+      "schema": { "$ref": "#/entities/QuestionBank" },
+      "description": "Student-private and shared Common Question Banks (scope='global')."
+    },
+    "/banks/{bankId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Multiple-choice questions with CAR-66 mapping and Direct Import traceability."
+    },
+    "/importBatches/{batchId}": {
+      "schema": { "$ref": "#/entities/ImportBatch" },
+      "description": "Question Bank Import History records with file details, counts, and error reports."
+    },
+    "/examSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ExamSession" },
+      "description": "Auto-saved in-progress and completed mock exam attempts."
+    },
+    "/explanationCache/{hashId}": {
+      "schema": { "$ref": "#/entities/ExplanationCache" },
+      "description": "Cached web-based and AI-generated aviation explanations keyed by normalized question stem hash."
+    }
+  }
+}
